@@ -1,0 +1,40 @@
+# ─── Stage 1: Build frontend ───────────────────────────────────────────────
+FROM node:20-slim AS frontend-build
+
+WORKDIR /app/vincire-ui
+COPY vincire-ui/package*.json ./
+RUN npm ci
+COPY vincire-ui/ ./
+RUN npm run build
+
+
+# ─── Stage 2: Backend runtime ──────────────────────────────────────────────
+FROM python:3.12-slim
+
+# System deps for Playwright/Chromium
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget curl gnupg ca-certificates \
+    libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 \
+    libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 \
+    libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 \
+    libasound2 libxshmfence1 fonts-liberation \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python deps
+COPY vincire-backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Install Playwright Chromium (no extra system deps needed, already installed above)
+RUN python -m playwright install chromium
+
+# Copy backend source
+COPY vincire-backend/ ./
+
+# Copy built frontend into backend/static
+COPY --from=frontend-build /app/vincire-backend/static ./static
+
+EXPOSE 8000
+
+CMD python -m uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}
