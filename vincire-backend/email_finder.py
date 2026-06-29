@@ -124,6 +124,19 @@ def generate_combinations(first_name: str, last_name: str, domain: str) -> list[
 
 # ── ZeroBounce validation ──────────────────────────────────────────────────────
 
+def _status_str(value) -> str:
+    """
+    Normalise a ZeroBounce status/sub_status to a lowercase string.
+    Newer zerobouncesdk versions return Enum members (ZBValidateStatus /
+    ZBValidateSubStatus) instead of plain strings, so we must read .value.
+    Handles enums, plain strings, and None safely.
+    """
+    if value is None:
+        return ""
+    value = getattr(value, "value", value)  # Enum -> its string value
+    return str(value).strip().lower()
+
+
 VALID_STATUSES = {"valid"}
 INVALID_STATUSES = {"invalid", "disposable", "abuse", "do_not_mail", "spam_trap"}
 COST_PER_CREDIT = 0.006  # approximate USD per credit at standard plan
@@ -176,9 +189,9 @@ def find_and_validate_email(
     candidates = generate_combinations(first_name, last_name, domain)
 
     if not candidates:
-        result["error"] = "No se pudieron generar combinaciones: verifica nombre y dominio."
-        return result
-
+        result["error"] = "No se pudieNonen generar combinaciones: verifica nombre y dominio."
+        return result_status_str
+_status_str()
     if zb is None:
         result["error"] = "ZeroBounce no disponible (API key ausente o paquete no instalado)."
         result["combinations_tried"] = candidates
