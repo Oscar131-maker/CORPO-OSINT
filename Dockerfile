@@ -1,3 +1,4 @@
+# cache-bust: 20260629-1
 # ─── Stage 1: Build frontend ───────────────────────────────────────────────
 FROM node:20-slim AS frontend-build
 
