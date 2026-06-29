@@ -38,4 +38,7 @@ COPY --from=frontend-build /app/vincire-backend/static ./static
 
 EXPOSE 8000
 
-CMD python -m uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}
+# Bind to :: (dual-stack) so Railway's IPv6 edge proxy can reach the container.
+# Binding only to 0.0.0.0 (IPv4) causes 502s for public traffic while the
+# IPv4 internal healthcheck still passes.
+CMD ["sh", "-c", "python -m uvicorn main:app --host :: --port ${PORT:-8000}"]
