@@ -35,7 +35,10 @@ JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "480"))  # 8 hours default
 
 APP_USERNAME = os.getenv("APP_USERNAME", "")
-APP_PASSWORD_HASH = os.getenv("APP_PASSWORD_HASH", "")  # bcrypt hash
+# Plaintext password (simple). If you prefer a bcrypt hash instead, set
+# APP_PASSWORD_HASH and it will take precedence over APP_PASSWORD.
+APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+APP_PASSWORD_HASH = os.getenv("APP_PASSWORD_HASH", "")  # optional bcrypt hash
 
 # Validate critical config at import time
 _missing = []
@@ -45,8 +48,8 @@ if len(JWT_SECRET) < 32:
     _missing.append("JWT_SECRET (mínimo 32 caracteres)")
 if not APP_USERNAME:
     _missing.append("APP_USERNAME")
-if not APP_PASSWORD_HASH:
-    _missing.append("APP_PASSWORD_HASH")
+if not APP_PASSWORD and not APP_PASSWORD_HASH:
+    _missing.append("APP_PASSWORD (o APP_PASSWORD_HASH)")
 
 if _missing:
     raise RuntimeError(
@@ -106,10 +109,16 @@ def _clear_rate_limit(ip: str) -> None:
 
 # ── Password verification ──────────────────────────────────────────────────────
 
-def verify_password(plain: str, hashed: str) -> bool:
-    """Timing-safe bcrypt verification."""
+def verify_password(plain: str) -> bool:
+    """
+    Timing-safe password verification.
+    Uses bcrypt if APP_PASSWORD_HASH is set, otherwise compares against the
+    plaintext APP_PASSWORD (still constant-time via hmac.compare_digest).
+    """
     try:
-        return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+        if APP_PASSWORD_HASH:
+            return bcrypt.checkpw(plain.encode("utf-8"), APP_PASSWORD_HASH.encode("utf-8"))
+        return hmac.compare_digest(plain.encode("utf-8"), APP_PASSWORD.encode("utf-8"))
     except Exception:
         return False
 
@@ -188,7 +197,7 @@ def login(username_input: str, password_input: str, client_ip: str) -> dict:
         username_input.lower().encode("utf-8"),
         APP_USERNAME.lower().encode("utf-8"),
     )
-    password_ok = verify_password(password_input, APP_PASSWORD_HASH)
+    password_ok = verify_password(password_input)
 
     # Evaluate both before short-circuiting (prevent timing oracle)
     if not (username_ok and password_ok):
