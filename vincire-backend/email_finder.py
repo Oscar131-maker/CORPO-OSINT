@@ -164,6 +164,32 @@ def _best_guess_for_catchall(candidates: list[dict]) -> dict:
     return candidates[0]
 
 
+def _guess_via_zerobounce(zb, first_name: str, last_name: str, domain: str) -> Optional[dict]:
+    """
+    Ask ZeroBounce's guess_format endpoint for the email format this *specific*
+    domain actually uses (based on ZeroBounce's data), then build the address.
+    Far more accurate than a static pattern guess on catch-all domains.
+    Returns {email, pattern, confidence} or None if unavailable.
+    """
+    try:
+        resp = zb.guess_format(
+            domain,
+            first_name=first_name or None,
+            last_name=last_name or None,
+        )
+        email = (getattr(resp, "email", "") or "").strip().lower()
+        if not email or "@" not in email:
+            return None
+        return {
+            "email": email,
+            "pattern": getattr(resp, "format", "") or "guess_format",
+            "confidence": _status_str(getattr(resp, "confidence", "")),
+        }
+    except Exception as exc:  # noqa: BLE001
+        log.warning(f"[email_finder] guess_format error for {domain}: {exc}")
+        return None
+
+
 def _get_zb() -> Optional["ZeroBounce"]:
     if not _ZB_AVAILABLE:
         return None
@@ -205,6 +231,7 @@ def find_and_validate_email(
         "tried": 0,
         "combinations_tried": [],
         "catchall": False,
+        "confidence": "",
         "error": None,
     }
 
@@ -243,12 +270,17 @@ def find_and_validate_email(
             # address comes back "valid". Stop here (1 credit spent) and return the
             # most probable corporate pattern as a clearly-flagged best guess.
             if is_catchall:
-                guess = _best_guess_for_catchall(candidates)
+                # Prefer ZeroBounce's domain-specific format; fall back to the
+                # static corporate-pattern priority if the API returns nothing.
+                guess = _guess_via_zerobounce(zb, first_name, last_name, domain)
+                if not guess:
+                    guess = _best_guess_for_catchall(candidates)
                 result["email"] = guess["email"]
                 result["pattern"] = guess["pattern"]
                 result["status"] = "catch-all"
                 result["sub_status"] = "best_guess"
                 result["catchall"] = True
+                result["confidence"] = guess.get("confidence", "")
                 break
 
             # Non-catch-all domain: a "valid" result is reliable.

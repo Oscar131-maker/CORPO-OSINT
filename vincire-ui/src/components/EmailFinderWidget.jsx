@@ -16,6 +16,14 @@ const ZB_STATUS_LABEL = {
   not_validated: { text: 'No validado', color: 'var(--text-muted)' },
 }
 
+const CONFIDENCE_LABEL = {
+  high: 'alta',
+  medium: 'media',
+  low: 'baja',
+  unknown: 'desconocida',
+  undetermined: 'indeterminada',
+}
+
 export function EmailFinderWidget({ analysis, onEmailFound }) {
   const person = analysis?.person || {}
   const existingEmail = person.validated_email
@@ -108,6 +116,9 @@ export function EmailFinderWidget({ analysis, onEmailFound }) {
             )}
             {result?.sub_status === 'best_guess' && (
               <span className="email-finder-pattern">estimación</span>
+            )}
+            {result?.confidence && (
+              <span className="email-finder-pattern">confianza: {CONFIDENCE_LABEL[result.confidence] || result.confidence}</span>
             )}
             {result?.credits_used > 0 && (
               <span className="email-finder-credits">
