@@ -36,9 +36,11 @@ COPY vincire-backend/ ./
 # Copy built frontend into backend/static
 COPY --from=frontend-build /app/vincire-backend/static ./static
 
-EXPOSE 8000
+EXPOSE 8080
 
 # Bind to :: (dual-stack) so Railway's IPv6 edge proxy can reach the container.
 # Binding only to 0.0.0.0 (IPv4) causes 502s for public traffic while the
 # IPv4 internal healthcheck still passes.
-CMD ["sh", "-c", "python -m uvicorn main:app --host :: --port ${PORT:-8000}"]
+# IMPORTANT: the Railway "Public Networking" target port MUST match the port the
+# app listens on ($PORT, default 8080).
+CMD ["sh", "-c", "python -m uvicorn main:app --host :: --port ${PORT:-8080}"]

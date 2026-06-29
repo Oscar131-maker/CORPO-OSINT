@@ -647,7 +647,7 @@ if _STATIC_DIR.exists():
 
 if __name__ == '__main__':
     import uvicorn
-    port = int(os.getenv('PORT', '8000'))
+    port = int(os.getenv('PORT', '8080'))
     is_dev = os.getenv('RAILWAY_ENVIRONMENT') is None
     host = '0.0.0.0' if is_dev else '::'
     uvicorn.run('main:app', host=host, port=port, reload=is_dev)
