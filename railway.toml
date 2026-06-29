@@ -1,0 +1,10 @@
+[build]
+builder = "nixpacks"
+buildCommand = "cd vincire-ui && npm ci && npm run build"
+
+[deploy]
+startCommand = "cd vincire-backend && uvicorn main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/api/auth/login"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

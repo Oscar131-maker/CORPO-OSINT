@@ -1,0 +1,15 @@
+Necesito encontrar el dominio web principal (sitio web corporativo) de la siguiente empresa.
+
+Empresa: {company}
+Cargo del contacto: {title}
+Descripción del puesto: {description}
+País/Ubicación: {country}
+
+Instrucciones:
+1. Basándote en el nombre de la empresa, ubicación y contexto, deduce cuál es el dominio web corporativo principal.
+2. El dominio debe ser el sitio web oficial de la empresa (no LinkedIn, no redes sociales).
+3. Responde ÚNICAMENTE con el dominio en formato: ejemplo.com (sin https://, sin www., sin trailing slash).
+4. Si no puedes determinarlo con certeza, proporciona tu mejor estimación basada en el nombre de la empresa y el país.
+5. NO incluyas explicaciones, solo el dominio.
+
+Respuesta (solo el dominio):

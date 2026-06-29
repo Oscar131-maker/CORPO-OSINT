@@ -1,0 +1,228 @@
+{
+  "WordPress": {
+    "category": "CMS",
+    "patterns": [
+      {"type": "string",  "value": "/wp-content/themes/"},
+      {"type": "string",  "value": "/wp-includes/"},
+      {"type": "regex",   "value": "content=.{0,3}WordPress", "ignorecase": true}
+    ]
+  },
+  "WooCommerce": {
+    "category": "E-Commerce",
+    "patterns": [
+      {"type": "string",  "value": "/wp-content/plugins/woocommerce/"},
+      {"type": "regex",   "value": "<body[^>]+class=[^>]*woocommerce", "ignorecase": true}
+    ]
+  },
+  "Shopify": {
+    "category": "E-Commerce",
+    "patterns": [
+      {"type": "string",  "value": "cdn.shopify.com"},
+      {"type": "string",  "value": "window.Shopify"},
+      {"type": "string",  "value": "shopify-checkout-api-token"}
+    ]
+  },
+  "Magento": {
+    "category": "E-Commerce",
+    "patterns": [
+      {"type": "string",  "value": "mage/cookies"},
+      {"type": "string",  "value": "/static/frontend/"},
+      {"type": "string",  "value": "Mage.Cookies"}
+    ]
+  },
+  "Webflow": {
+    "category": "Website Builder",
+    "patterns": [
+      {"type": "string",  "value": "data-wf-page"},
+      {"type": "regex",   "value": "content=.{0,3}Webflow", "ignorecase": true}
+    ]
+  },
+  "Squarespace": {
+    "category": "Website Builder",
+    "patterns": [
+      {"type": "string",  "value": "static1.squarespace.com"},
+      {"type": "string",  "value": "static.squarespace.com"},
+      {"type": "string",  "value": "squarespace-cdn.com"}
+    ]
+  },
+  "Wix": {
+    "category": "Website Builder",
+    "patterns": [
+      {"type": "string",  "value": "static.wixstatic.com"},
+      {"type": "string",  "value": "wix-bolt"},
+      {"type": "regex",   "value": "content=.{0,3}Wix\\.com", "ignorecase": true}
+    ]
+  },
+  "Ghost": {
+    "category": "CMS",
+    "patterns": [
+      {"type": "string",  "value": "content.ghost.io"},
+      {"type": "string",  "value": "ghost.io/"},
+      {"type": "regex",   "value": "content=.{0,3}Ghost\\s+\\d", "ignorecase": true}
+    ]
+  },
+  "Framer": {
+    "category": "Website Builder",
+    "patterns": [
+      {"type": "string",  "value": "data-framer-motion"},
+      {"type": "string",  "value": "framerusercontent.com"},
+      {"type": "regex",   "value": "<meta[^>]+name=.{0,3}framer", "ignorecase": true}
+    ]
+  },
+  "React": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "string",  "value": "data-reactroot"},
+      {"type": "string",  "value": "react.production.min.js"},
+      {"type": "string",  "value": "react.development.js"},
+      {"type": "string",  "value": "__REACT_DEVTOOLS_GLOBAL_HOOK__"}
+    ]
+  },
+  "Next.js": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "string",  "value": "<div id=\"__next\">"},
+      {"type": "string",  "value": "/_next/static/"},
+      {"type": "string",  "value": "/_next/chunks/"}
+    ]
+  },
+  "Nuxt.js": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "string",  "value": "<div id=\"__nuxt\">"},
+      {"type": "string",  "value": "/_nuxt/"}
+    ]
+  },
+  "Gatsby": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "string",  "value": "<div id=\"___gatsby\">"},
+      {"type": "string",  "value": "gatsby-image"},
+      {"type": "string",  "value": "/static/gatsby-"}
+    ]
+  },
+  "Vue.js": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "regex",   "value": "data-v-[a-f0-9]{5,8}", "ignorecase": false},
+      {"type": "string",  "value": "__VUE__"},
+      {"type": "string",  "value": "vue.runtime.esm"}
+    ]
+  },
+  "Angular": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "string",  "value": "ng-version"},
+      {"type": "string",  "value": "ng-app"},
+      {"type": "string",  "value": "<app-root"}
+    ]
+  },
+  "Svelte": {
+    "category": "JS Framework",
+    "patterns": [
+      {"type": "regex",   "value": "svelte-[a-z0-9]{6,}", "ignorecase": false},
+      {"type": "string",  "value": "__svelte"}
+    ]
+  },
+  "Tailwind CSS": {
+    "category": "CSS Framework",
+    "patterns": [
+      {"type": "string",  "value": "cdn.tailwindcss.com"},
+      {"type": "string",  "value": "tailwindcss"},
+      {"type": "string",  "value": "tailwind.css"}
+    ]
+  },
+  "Bootstrap": {
+    "category": "CSS Framework",
+    "patterns": [
+      {"type": "string",  "value": "bootstrapcdn.com/bootstrap"},
+      {"type": "string",  "value": "/bootstrap.min.css"},
+      {"type": "string",  "value": "/bootstrap.min.js"},
+      {"type": "regex",   "value": "col-(xs|sm|md|lg|xl|xxl)-[0-9]", "ignorecase": false}
+    ]
+  },
+  "Google Tag Manager": {
+    "category": "Analytics",
+    "patterns": [
+      {"type": "string",  "value": "googletagmanager.com/gtm.js"},
+      {"type": "string",  "value": "datalayer"}
+    ]
+  },
+  "Google Analytics": {
+    "category": "Analytics",
+    "patterns": [
+      {"type": "string",  "value": "google-analytics.com/analytics.js"},
+      {"type": "string",  "value": "googletagmanager.com/gtag/js"},
+      {"type": "regex",   "value": "ga.{0,2}create", "ignorecase": false},
+      {"type": "regex",   "value": "gtag.{0,2}config", "ignorecase": false}
+    ]
+  },
+  "Meta Pixel": {
+    "category": "Analytics",
+    "patterns": [
+      {"type": "string",  "value": "connect.facebook.net/en_US/fbevents.js"},
+      {"type": "string",  "value": "connect.facebook.net/en_us/fbevents.js"},
+      {"type": "regex",   "value": "fbq.{0,2}init", "ignorecase": false}
+    ]
+  },
+  "Hotjar": {
+    "category": "Analytics",
+    "patterns": [
+      {"type": "string",  "value": "static.hotjar.com/c/hotjar-"},
+      {"type": "regex",   "value": "hj.{0,2}init", "ignorecase": false}
+    ]
+  },
+  "Microsoft Clarity": {
+    "category": "Analytics",
+    "patterns": [
+      {"type": "string",  "value": "clarity.ms/tag/"},
+      {"type": "regex",   "value": "clarity.{0,4}set", "ignorecase": false}
+    ]
+  },
+  "Segment": {
+    "category": "Analytics",
+    "patterns": [
+      {"type": "string",  "value": "cdn.segment.com/analytics.js"},
+      {"type": "string",  "value": "analytics.load"}
+    ]
+  },
+  "HubSpot": {
+    "category": "CRM/Marketing",
+    "patterns": [
+      {"type": "string",  "value": "js.hs-scripts.com"},
+      {"type": "string",  "value": "js.hubspot.com"},
+      {"type": "regex",   "value": "content=.{0,3}HubSpot", "ignorecase": true}
+    ]
+  },
+  "Salesforce/Pardot": {
+    "category": "CRM/Marketing",
+    "patterns": [
+      {"type": "string",  "value": "pardot.com"},
+      {"type": "string",  "value": "salesforce.com/analytics"},
+      {"type": "string",  "value": "pi.pardot.com"}
+    ]
+  },
+  "Intercom": {
+    "category": "Customer Support",
+    "patterns": [
+      {"type": "string",  "value": "widget.intercom.io"},
+      {"type": "string",  "value": "intercomcdn.com"},
+      {"type": "string",  "value": "intercom-launcher"}
+    ]
+  },
+  "Stripe": {
+    "category": "Payments",
+    "patterns": [
+      {"type": "string",  "value": "js.stripe.com/v3/"},
+      {"type": "string",  "value": "checkout.stripe.com"}
+    ]
+  },
+  "Cloudflare": {
+    "category": "Infrastructure",
+    "patterns": [
+      {"type": "string",  "value": "static.cloudflareinsights.com/"},
+      {"type": "string",  "value": "__cf_email__"},
+      {"type": "string",  "value": "cloudflare.com/cdn-cgi/"}
+    ]
+  }
+}

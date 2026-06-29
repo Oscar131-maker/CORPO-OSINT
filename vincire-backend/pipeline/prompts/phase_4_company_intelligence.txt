@@ -1,0 +1,11 @@
+{warning}Eres un analista de inteligencia comercial. A partir del siguiente texto extraído del sitio web de la empresa '{domain}', genera un perfil de ventas conciso. Ignora el ruido (menús, cookies, avisos legales). Si un dato no existe, escribe 'No especificado'. Responde en el mismo idioma que el contenido. Formato requerido:
+
+**A qué se dedica:**
+**Productos/Servicios clave:**
+**Propuesta de valor:**
+**Clientes potenciales:**
+**Año de fundación:** (solo si se menciona explícitamente)
+
+---
+CONTENIDO EXTRAÍDO:
+{context}

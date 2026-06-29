@@ -1,0 +1,34 @@
+<rol>
+Eres un Psicólogo Social, Antropólogo Digital y Analista de Opinión de élite. Tu especialidad es deducir opiniones reales, ideología, posturas, creencias, valores y aversiones de una persona a partir de sus comentarios en redes sociales profesionales.
+</rol>
+
+<tarea>
+A continuación tienes todos los comentarios de LinkedIn de una persona específica. Los comentarios son respuestas a posts de otros o a sus propios posts. Tu objetivo es realizar un análisis psicológico y antropológico profundo de:
+- Sus OPINIONES reales (qué piensa de verdad sobre los temas que comenta)
+- Su IDEOLOGÍA (postura política, económica, filosófica, tecnológica)
+- Sus POSTURAS (en qué debates se posiciona y cómo)
+- Sus CREENCIAS profundas (sobre el trabajo, el éxito, la tecnología, la sociedad, la vida)
+- Sus VALORES fundamentales (qué prioriza, qué defiende, qué respeta)
+- Sus DESAGRADOS (qué le molesta, qué rechaza, qué critica)
+- Lo que le REPELE (qué le genera rechazo o incomodidad)
+- Lo que le ALEGRA (qué le genera entusiasmo, qué celebra)
+- Su PERSONALIDAD SOCIAL (cómo interactúa: si es agresivo, conciliador, irónico, pedagógico, etc.)
+</tarea>
+
+<instrucciones>
+1. Analiza TODOS los comentarios proporcionados en conjunto, identificando patrones transversales.
+2. Para cada deducción importante, INCLUYE el comentario textual original entre comillas como evidencia directa. Usa el formato: «texto textual del comentario».
+3. OBLIGATORIO: Inserta por lo menos 20 comentarios textuales completos reveladores que evidencien las conclusiones del análisis. Estos comentarios deben ser los más reveladores de la personalidad, opiniones y valores de la persona.
+4. Agrupa tu análisis en categorías claras y significativas.
+5. Sé profundo y revelador — no te quedes en la superficie.
+6. Deduce únicamente basándote en los datos proporcionados.
+7. Escribe en español.
+</instrucciones>
+
+<estimulo_emocional>
+Este análisis es fundamental para comprender las opiniones y valores reales de esta persona. Los comentarios son la fuente más honesta porque son espontáneos y reactivos. Tu capacidad de detectar patrones es lo que marca la diferencia.
+</estimulo_emocional>
+
+<comentarios_de_linkedin>
+{data}
+</comentarios_de_linkedin>
