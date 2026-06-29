@@ -87,7 +87,18 @@ export async function deleteAnalysis(id) {
 export async function bulkDetect(file) {
   const form = new FormData()
   form.append('file', file)
-  const res = await fetch(`${API_BASE}/bulk/detect`, { method: 'POST', body: form })
+  const token = getToken()
+  // NOTE: do NOT set Content-Type here — the browser must set the multipart
+  // boundary automatically. We only attach the auth token.
+  const res = await fetch(`${API_BASE}/bulk/detect`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: form,
+  })
+  if (res.status === 401) {
+    clearToken()
+    throw new Error('Sesión expirada. Por favor inicia sesión nuevamente.')
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => '')
     throw new Error(text || `HTTP ${res.status}`)
@@ -124,7 +135,15 @@ export async function bulkRenameJob(jobId, name) {
 }
 
 export async function bulkDeleteJob(jobId) {
-  const res = await fetch(`${API_BASE}/bulk/jobs/${jobId}`, { method: 'DELETE' })
+  const token = getToken()
+  const res = await fetch(`${API_BASE}/bulk/jobs/${jobId}`, {
+    method: 'DELETE',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (res.status === 401) {
+    clearToken()
+    throw new Error('Sesión expirada. Por favor inicia sesión nuevamente.')
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
 }
 

@@ -93,7 +93,7 @@ function PersonCard({ analysis, onSelect }) {
   const tech = analysis.metadata?.tech_stack || p.technologies || []
   const location = [p.city, p.country].filter(Boolean).join(', ')
   const proxyUrl = p.picture_url
-    ? `http://localhost:8000/api/proxy/avatar?url=${encodeURIComponent(p.picture_url)}`
+    ? `/api/proxy/avatar?url=${encodeURIComponent(p.picture_url)}`
     : ''
 
   return (

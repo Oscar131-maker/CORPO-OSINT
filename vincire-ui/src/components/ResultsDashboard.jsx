@@ -57,7 +57,7 @@ export function ResultsDashboard({ analysis, onViewLogs, onNewAnalysis }) {
   const pictureUrl = person.picture_url || ''
   const profileUrl = person.profile_url || analysis.linkedin_url || ''
   const proxyAvatarUrl = pictureUrl
-    ? `http://localhost:8000/api/proxy/avatar?url=${encodeURIComponent(pictureUrl)}`
+    ? `/api/proxy/avatar?url=${encodeURIComponent(pictureUrl)}`
     : ''
 
   const handleCopyUrl = async () => {

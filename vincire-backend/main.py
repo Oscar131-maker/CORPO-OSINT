@@ -235,9 +235,12 @@ async def zerobounce_credits(_auth: str = Depends(require_auth)):
 
 
 @app.get('/api/proxy/avatar')
-async def proxy_avatar(url: str = Query(...), _auth: str = Depends(require_auth)):
+async def proxy_avatar(url: str = Query(...)):
     """
     Server-side image proxy: fetches a LinkedIn profile picture and re-serves it.
+    NOTE: this endpoint is intentionally unauthenticated because it is consumed
+    directly by <img src> tags, which cannot send the Bearer token. It only
+    re-serves image bytes from validated https URLs.
     - The end-user's IP is never exposed to LinkedIn's CDN.
     - Referrer and identifying headers are stripped.
     - No URL is logged; cache headers are set to reduce repeat fetches.
