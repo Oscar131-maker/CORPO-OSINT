@@ -2617,6 +2617,20 @@ a.search-card-domain:hover { color: var(--accent); }
   flex-direction: column;
   gap: 6px;
 }
+.email-finder-catchall-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--warning);
+  background: var(--warning-10, rgba(245, 158, 11, 0.1));
+  border: 1px solid var(--warning-20, rgba(245, 158, 11, 0.25));
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 2px;
+}
+.email-finder-catchall-note strong { font-weight: 700; }
 .email-finder-email-row {
   display: flex;
   align-items: center;

@@ -7,6 +7,7 @@ const ZB_STATUS_LABEL = {
   valid: { text: 'Válido', color: 'var(--success)' },
   invalid: { text: 'Inválido', color: 'var(--error)' },
   catch_all: { text: 'Catch-all', color: 'var(--warning)' },
+  'catch-all': { text: 'Catch-all (estimado)', color: 'var(--warning)' },
   unknown: { text: 'Desconocido', color: 'var(--text-muted)' },
   spamtrap: { text: 'Spam trap', color: 'var(--error)' },
   abuse: { text: 'Abuso', color: 'var(--error)' },
@@ -105,6 +106,9 @@ export function EmailFinderWidget({ analysis, onEmailFound }) {
             {result?.pattern && (
               <span className="email-finder-pattern">patrón: {result.pattern}</span>
             )}
+            {result?.sub_status === 'best_guess' && (
+              <span className="email-finder-pattern">estimación</span>
+            )}
             {result?.credits_used > 0 && (
               <span className="email-finder-credits">
                 {result.credits_used} crédito{result.credits_used !== 1 ? 's' : ''} ZB
@@ -112,6 +116,11 @@ export function EmailFinderWidget({ analysis, onEmailFound }) {
               </span>
             )}
           </div>
+          {result?.catchall && (
+            <div className="email-finder-catchall-note">
+              <AlertIcon /> Dominio <strong>catch-all</strong>: acepta cualquier dirección, por lo que ZeroBounce no puede verificar el buzón exacto. Mostramos el patrón corporativo más probable.
+            </div>
+          )}
         </div>
       )}
 

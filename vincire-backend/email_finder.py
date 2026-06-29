@@ -141,6 +141,28 @@ VALID_STATUSES = {"valid"}
 INVALID_STATUSES = {"invalid", "disposable", "abuse", "do_not_mail", "spam_trap"}
 COST_PER_CREDIT = 0.006  # approximate USD per credit at standard plan
 
+# For catch-all domains ZeroBounce returns "valid" for ANY address, so per-address
+# validation is meaningless. In that case we fall back to the statistically most
+# likely corporate pattern (first.last dominates Microsoft 365 / business domains).
+CATCHALL_PATTERN_PRIORITY = [
+    "nombre.apellido",
+    "nombre.1er_apellido",
+    "inicial+apellido",
+    "inicial+1er_apellido",
+    "nombre+1er_apellido",
+    "nombreapellido",
+    "nombre",
+]
+
+
+def _best_guess_for_catchall(candidates: list[dict]) -> dict:
+    """Pick the most likely corporate pattern from the generated candidates."""
+    by_pattern = {c["pattern"]: c for c in candidates}
+    for pat in CATCHALL_PATTERN_PRIORITY:
+        if pat in by_pattern:
+            return by_pattern[pat]
+    return candidates[0]
+
 
 def _get_zb() -> Optional["ZeroBounce"]:
     if not _ZB_AVAILABLE:
@@ -182,6 +204,7 @@ def find_and_validate_email(
         "estimated_cost_usd": 0.0,
         "tried": 0,
         "combinations_tried": [],
+        "catchall": False,
         "error": None,
     }
 
@@ -189,9 +212,9 @@ def find_and_validate_email(
     candidates = generate_combinations(first_name, last_name, domain)
 
     if not candidates:
-        result["error"] = "No se pudieNonen generar combinaciones: verifica nombre y dominio."
-        return result_status_str
-_status_str()
+        result["error"] = "No se pudieron generar combinaciones: verifica nombre y dominio."
+        return result
+
     if zb is None:
         result["error"] = "ZeroBounce no disponible (API key ausente o paquete no instalado)."
         result["combinations_tried"] = candidates
@@ -202,9 +225,10 @@ _status_str()
         pattern = candidate["pattern"]
         result["tried"] += 1
         try:
-            resp = zb.validate(email, "")
-            zb_status = (resp.status or "").lower()
-            sub_status = resp.sub_status or ""
+            resp = zb.validate(email, None)
+            zb_status = _status_str(resp.status)
+            sub_status = _status_str(resp.sub_status)
+            is_catchall = bool(getattr(resp, "catchall_domain", False)) or zb_status == "catch-all"
             result["credits_used"] += 1
             result["estimated_cost_usd"] = round(result["credits_used"] * COST_PER_CREDIT, 4)
             result["combinations_tried"].append({
@@ -213,8 +237,21 @@ _status_str()
                 "zb_status": zb_status,
                 "sub_status": sub_status,
             })
-            log.info(f"[email_finder] {email} → {zb_status} ({sub_status})")
+            log.info(f"[email_finder] {email} → {zb_status} ({sub_status}) catchall={is_catchall}")
 
+            # Catch-all domain: validation can't distinguish real mailboxes, every
+            # address comes back "valid". Stop here (1 credit spent) and return the
+            # most probable corporate pattern as a clearly-flagged best guess.
+            if is_catchall:
+                guess = _best_guess_for_catchall(candidates)
+                result["email"] = guess["email"]
+                result["pattern"] = guess["pattern"]
+                result["status"] = "catch-all"
+                result["sub_status"] = "best_guess"
+                result["catchall"] = True
+                break
+
+            # Non-catch-all domain: a "valid" result is reliable.
             if zb_status in VALID_STATUSES:
                 result["email"] = email
                 result["pattern"] = pattern
