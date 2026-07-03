@@ -206,6 +206,7 @@ class BulkRunner:
         domain = row.get("domain", "") or ""
 
         # ── 72h cache reuse ──
+        find_emails = config.get("findEmails", False)
         cutoff = _now() - timedelta(hours=CACHE_HOURS)
         cached = db.execute(
             select(Analysis)
@@ -215,6 +216,10 @@ class BulkRunner:
             .limit(1)
         ).scalar_one_or_none()
         if cached:
+            # If email discovery requested but cached analysis has no email yet,
+            # run the finder now and update the cached record.
+            if find_emails and not (cached.person or {}).get("validated_email"):
+                self._run_email_finder(db, cached, domain)
             return cached.id
 
         # ── run pipeline ──
@@ -226,7 +231,6 @@ class BulkRunner:
             "numResults": config.get("numResults", 5),
             "skipScrape": config.get("skipScrape", False),
         }
-        find_emails = config.get("findEmails", False)
         run_id = pipeline_runs.start(pipeline_input)
         if on_run_started:
             try:
@@ -274,53 +278,71 @@ class BulkRunner:
             role_function=(report.get("person") or {}).get("role_function"),
             seniority=(report.get("person") or {}).get("seniority"),
         )
-        # ── Email discovery (optional) ──
-        if find_emails:
-            try:
-                from email_finder import find_and_validate_email
-                import re as _re
-                person_data = report.get("person", {})
-                first_name = (
-                    person_data.get("firstName")
-                    or (person_data.get("fullname", "").split()[0] if person_data.get("fullname") else "")
-                )
-                last_name = (
-                    person_data.get("lastName")
-                    or (" ".join(person_data.get("fullname", "").split()[1:]) if person_data.get("fullname") else "")
-                )
-                clean_domain = _re.sub(r'^https?://', '', report.get("domain") or domain or "")
-                clean_domain = _re.sub(r'^www\.', '', clean_domain).split('/')[0].strip()
-                email_result = find_and_validate_email(first_name, last_name, clean_domain)
-                validated_email = email_result.get("email")
-                credits_used = email_result.get("credits_used", 0)
-                cost_usd = email_result.get("estimated_cost_usd", 0.0)
-                print(f"[bulk] Email finder: {validated_email or 'no encontrado'} — "
-                      f"{credits_used} créditos ZeroBounce (${cost_usd:.4f})")
-                # attach to person
-                analysis.person = dict(analysis.person or {})
-                analysis.person["validated_email"] = validated_email
-                analysis.person["email_finder_result"] = email_result
-                # append to logs
-                log_entry = {
-                    "level": "INFO",
-                    "message": (
-                        f"[Email Finder] {'✓ ' + validated_email if validated_email else 'No encontrado'} "
-                        f"— {credits_used} créditos ZeroBounce gastados (${cost_usd:.4f} USD)"
-                    ),
-                }
-                current_logs = list(analysis.logs or [])
-                current_logs.append(log_entry)
-                analysis.logs = current_logs
-                from sqlalchemy.orm.attributes import flag_modified as _fm
-                _fm(analysis, "person")
-                _fm(analysis, "logs")
-            except Exception as _exc:
-                print(f"[bulk] Email finder error: {_exc}")
-
         db.add(analysis)
         db.commit()
         db.refresh(analysis)
+
+        # ── Email discovery (optional) ──
+        if find_emails:
+            self._run_email_finder(db, analysis, domain)
+
         return analysis.id
+
+
+    def _run_email_finder(self, db, analysis, fallback_domain: str):
+        """Run the email finder on an existing Analysis and persist the result."""
+        try:
+            from email_finder import find_and_validate_email
+            import re as _re
+            from sqlalchemy.orm.attributes import flag_modified as _fm
+
+            person_data = analysis.person or {}
+            first_name = (
+                person_data.get("firstName")
+                or (person_data.get("fullname", "").split()[0] if person_data.get("fullname") else "")
+            )
+            last_name = (
+                person_data.get("lastName")
+                or (" ".join(person_data.get("fullname", "").split()[1:]) if person_data.get("fullname") else "")
+            )
+            clean_domain = _re.sub(r'^https?://', '', analysis.domain or fallback_domain or "")
+            clean_domain = _re.sub(r'^www\.', '', clean_domain).split('/')[0].strip()
+
+            if not first_name or not clean_domain:
+                print(f"[bulk] Email finder skipped: no first_name or domain")
+                return
+
+            email_result = find_and_validate_email(first_name, last_name, clean_domain)
+            validated_email = email_result.get("email")
+            credits_used = email_result.get("credits_used", 0)
+            cost_usd = email_result.get("estimated_cost_usd", 0.0)
+            print(f"[bulk] Email finder: {validated_email or 'no encontrado'} — "
+                  f"{credits_used} créditos ZeroBounce (${cost_usd:.4f})")
+
+            # attach to person
+            analysis.person = dict(analysis.person or {})
+            analysis.person["validated_email"] = validated_email
+            analysis.person["email_finder_result"] = email_result
+
+            # append to logs
+            log_entry = {
+                "level": "INFO",
+                "message": (
+                    f"[Email Finder] {'✓ ' + validated_email if validated_email else 'No encontrado'} "
+                    f"— {credits_used} créditos ZeroBounce gastados (${cost_usd:.4f} USD)"
+                ),
+            }
+            current_logs = list(analysis.logs or [])
+            current_logs.append(log_entry)
+            analysis.logs = current_logs
+
+            _fm(analysis, "person")
+            _fm(analysis, "logs")
+            db.add(analysis)
+            db.commit()
+            db.refresh(analysis)
+        except Exception as _exc:
+            print(f"[bulk] Email finder error: {_exc}")
 
 
 bulk_runner = BulkRunner()
