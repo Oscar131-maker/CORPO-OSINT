@@ -65,6 +65,7 @@ class BulkConfig(BaseModel):
     commentsLimit: int = 30
     numResults: int = 5
     skipScrape: bool = False
+    findEmails: bool = False
 
 class BulkStartRequest(BaseModel):
     upload_id: str
