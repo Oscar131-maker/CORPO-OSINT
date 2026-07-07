@@ -28,6 +28,8 @@ class Person(BaseModel):
     country: Optional[str] = None
     university: Optional[str] = None
     technologies: list[str] = []
+    validated_email: Optional[str] = None
+    email_finder_result: Optional[dict] = None
 
 class LogEntry(BaseModel):
     level: str
