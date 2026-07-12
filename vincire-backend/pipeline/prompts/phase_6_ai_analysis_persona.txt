@@ -45,5 +45,9 @@ la excelencia arrojará resultados notables.
 </estimulo_emocional>
 
 <datos_del_sujeto>
+## Contexto de LinkedIn a tomar en cuenta
+LinkedIn es una red social para mostrar quienes somos de forma profesional o en el ámbito que desempeñamos para ganar dinero (pues en la vida hay que comprar y pagar cosas). Es decir, LinkedIn no es un reflejo 100% confiable de la personalidad, psicología o hábitos del comportamiento del sujeto en cuestión ya que hay datos que desconocemos para hacer un mejor análisis, por ejemplo, no sabemos como es la interacción con sus empleados, opiniones en las juntas, quedadas, comidas, reuniones, etc... Ya que los metadatos e interacciones presenciales o en un contexto con demás personas en múltiples entornos son más confiables para obtener una mejor perfilación del sujeto. LinkedIn no es más que una pizca o ventana digital, recuerda que hay personas que no la utilizan del todo o solamente para cuestiones puntuales, nunca como una extension de ellos mismos. Por lo tanto, sé muy cuidadoso al inferir el comportamiento del sujeto/empresa en cuestión con la data disponible.
+
+## Data
 {data}
 </datos_del_sujeto>
