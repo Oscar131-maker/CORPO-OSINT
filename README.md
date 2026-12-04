@@ -2,6 +2,12 @@
 
 Plataforma de inteligencia OSINT para análisis de perfiles LinkedIn corporativos.
 
+## Capturas
+
+![Vista 1](docs/shot-1.png)
+![Vista 2](docs/shot-2.png)
+
+
 ## Arquitectura
 
 ```
